@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  phone         String         @unique
+  createdAt     DateTime       @default(now())
+  conversations Conversation[]
+  uploads       Upload[]
+}
+
+model Conversation {
+  id            String         @id @default(uuid())
+  userId        String
+  entrySource   String         @default("home_input")
+  title         String?
+  summary       Json?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  uploads       Upload[]
+  analysisTasks AnalysisTask[]
+
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  role           String
+  messageType    String       @default("text")
+  contentJson    Json
+  createdAt      DateTime     @default(now())
+  deletedAt      DateTime?
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model Upload {
+  id             String         @id @default(uuid())
+  conversationId String
+  userId         String
+  uploadType     String
+  rawText        String?
+  fileUrl        String?
+  parsedText     String?
+  status         String         @default("uploaded")
+  createdAt      DateTime       @default(now())
+  deletedAt      DateTime?
+
+  conversation   Conversation   @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  analysisTasks  AnalysisTask[]
+
+  @@index([conversationId, createdAt])
+}
+
+model AnalysisTask {
+  id             String       @id @default(uuid())
+  conversationId String
+  uploadId       String?
+  triggerSource  String
+  status         String       @default("pending")
+  errorMessage   String?
+  createdAt      DateTime     @default(now())
+  completedAt    DateTime?
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  upload         Upload?      @relation(fields: [uploadId], references: [id], onDelete: SetNull)
+  report         Report?
+
+  @@index([conversationId, createdAt])
+  @@index([status, createdAt])
+}
+
+model Report {
+  id             String       @id @default(uuid())
+  analysisTaskId String       @unique
+  summaryJson    Json
+  reportJson     Json
+  createdAt      DateTime     @default(now())
+  deletedAt      DateTime?
+
+  analysisTask   AnalysisTask @relation(fields: [analysisTaskId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,23 @@
+{
+    "name":  "bieji",
+    "version":  "0.1.0",
+    "private":  true,
+    "workspaces":  [
+                       "apps/*",
+                       "packages/*"
+                   ],
+    "scripts":  {
+                    "dev:web":  "npm --workspace @bieji/web run dev",
+                    "dev:api":  "npm --workspace @bieji/api run start:dev",
+                    "build:web":  "npm --workspace @bieji/web run build",
+                    "build:api":  "npm --workspace @bieji/api run build",
+                    "lint:web":  "npm --workspace @bieji/web run lint",
+                    "lint:api":  "npm --workspace @bieji/api run lint",
+                    "db:generate":  "npm --workspace @bieji/api run prisma:generate",
+                    "db:migrate":  "npm --workspace @bieji/api run prisma:migrate",
+                    "db:push":  "npm --workspace @bieji/api run prisma:push"
+                },
+    "engines":  {
+                    "node":  "\u003e=24"
+                }
+}
